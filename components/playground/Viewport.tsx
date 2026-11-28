@@ -115,7 +115,7 @@ function ParticleTrack({ simulation, scene, time, span, radius, index, multiple 
   travelled.push(origin);
   const annotations = scene.annotations.filter(a => a.target === simulation.particle_id);
   const maxSpeed = Math.max(1, ...simulation.samples.map(s => Math.hypot(s.velocity.x, s.velocity.y)));
-  const ended = !!simulation.contact && time > simulation.contact.time;
+  const ended = trackStatus(simulation, time) === 'Contact';
   const color = multiple ? particleColor(index) : '#194d48';
   const vectors = annotations.flatMap(a => {
     if (a.quantity === 'highlight' || waiting || (multiple && ended)) return [];

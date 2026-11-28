@@ -4,7 +4,7 @@ Open `/playground`. This experimental page uses the separate playground API,
 not the student solver. Set `PLAYGROUND_API_URL=http://127.0.0.1:8001` before
 starting Next.js. Production requires an explicitly configured API URL.
 
-The API must include `/v1/scenes/validate` from `feature/playground-api`.
+The API must include `/v1/scenes/validate`.
 The viewer builds scenes through validated commands, requests mesh geometry
 and trajectory samples, then interpolates those samples for playback. It does
 not solve a separate trajectory in the browser.
@@ -28,9 +28,10 @@ Annotation toggles preserve the inspection angle. These controls are local to
 the playground; the student's teaching camera is unchanged. Physics remains XY
 even when the extruded geometry is inspected from another angle.
 
-This is an API inspection surface, not a replacement student workflow. Sliding
-constraints, multiple simultaneous trajectories,
-bounces, and production access control remain outside this increment.
+This is an API inspection surface, not a replacement student workflow. Independent
+particles share an absolute timeline, with scheduled launches and free-flight
+meeting markers. Meetings do not change motion. Sliding constraints, collision
+response, bounces, and production access control remain outside this increment.
 
 Verification:
 
@@ -61,3 +62,35 @@ a prior unspecified-count staircase was interpreted as finite and missed contact
 Screenshots are in `/tmp/physica-generation-audit`. Type checking and production
 build pass. ESLint cannot run because this repository has no flat ESLint config;
 that pre-existing tooling gap is not counted as a successful lint check.
+
+## Saved-scene renderer checkpoint: 2026-11-28
+
+The particle impact label now uses the same contact-state predicate as the
+simulation readout, including the exact contact instant. Multi-particle vectors
+stop at that instant rather than one frame later. No physics was changed.
+
+`scripts/audit-playground-saved-scenes.mjs` accepts saved API `report.json` files:
+
+```sh
+node scripts/audit-playground-saved-scenes.mjs /absolute/path/to/report.json
+```
+
+This intercepts only the generation response with the saved provider output;
+geometry comes from the current real backend and playback uses the real Three.js
+renderer. It makes no new model request. Both local services must be running.
+`PHYSICA_BASE_URL` and `PHYSICA_AUDIT_OUTPUT` optionally override the default URL
+and `/tmp/physica-saved-scenes` output directory.
+
+The six successful scene reports from the backend's November 16 live gate
+(ground, cliff, incline, finite stairs, delayed launch and two particles) passed
+at widths 1440 and 390: 12 runs, 44 sampled timeline snapshots. Checks cover
+nonblank canvas pixels, particles in frame, label overlap/clipping, waiting
+velocities, exact contact positions/labels and working playback. These sampled
+checks do not guarantee all labels remain clear at every time or camera angle.
+The existing generation and delayed-launch browser audits and TypeScript checks
+also passed. Production build and a new live-provider sweep were not run here.
+
+Visual review still found the large wedge dominates its short flight arc. The
+whole-scene fit is not polished for this scale disparity; motion-focused
+inspection needs a separate framing pass. This checkpoint is not a claim of
+student walkthrough quality or complete kinematics coverage. No deployment.
