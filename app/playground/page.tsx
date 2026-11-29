@@ -49,6 +49,7 @@ export default function Playground() {
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState(1);
   const [fit, setFit] = useState(0);
+  const [framing, setFraming] = useState<'scene' | 'motion'>('scene');
   const [showMeasurements, setShowMeasurements] = useState(true);
   const [question, setQuestion] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -265,9 +266,17 @@ export default function Playground() {
         </section>}
         {error && <div role="alert" data-testid="playground-error" className={styles.error}>{error}</div>}
         <div className={styles.sceneHeader}><strong>{bundle ? `Particle ${bundle.simulation.particle_id}` : "Scene"}</strong>
-          <button disabled={!bundle} onClick={() => setFit(n => n+1)}>Fit view</button></div>
+          <div className={styles.viewControls}>
+            <fieldset className={styles.framing} aria-label="Camera framing" disabled={!bundle}>
+              {(['scene', 'motion'] as const).map(mode => <label key={mode}>
+                <input type="radio" name="framing" value={mode} checked={framing === mode} onChange={() => setFraming(mode)} />
+                <span>{mode === 'scene' ? 'Scene' : 'Motion'}</span>
+              </label>)}
+            </fieldset>
+            <button disabled={!bundle} onClick={() => setFit(n => n+1)}>Fit view</button>
+          </div></div>
         <div className={styles.viewport} data-testid="playground-viewport">
-          {bundle ? <Viewport bundle={bundle} time={time} fit={fit} showMeasurements={showMeasurements} /> : <div className={styles.empty}>{busy ? "Loading scene…" : "No scene loaded"}</div>}
+          {bundle ? <Viewport bundle={bundle} time={time} fit={fit} framing={framing} showMeasurements={showMeasurements} /> : <div className={styles.empty}>{busy ? "Loading scene…" : "No scene loaded"}</div>}
         </div>
         {bundle?.tracks && <div className={styles.legend} aria-label="Particle states">
           <span>Independent flights · {bundle.scene.particles.some(p => (p.launch_time ?? 0) > 0) ? 'scheduled launches' : 'simultaneous launch'} · no body collisions</span>

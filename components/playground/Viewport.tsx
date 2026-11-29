@@ -152,7 +152,7 @@ function ParticleTrack({ simulation, scene, time, span, radius, index, multiple 
   </group>;
 }
 
-function World({ bundle, time, fit, showMeasurements = true }: { bundle: Bundle; time: number; fit: number; showMeasurements?: boolean }) {
+function World({ bundle, time, fit, framing = 'scene', showMeasurements = true }: { bundle: Bundle; time: number; fit: number; framing?: 'scene' | 'motion'; showMeasurements?: boolean }) {
   const { camera, size, gl } = useThree();
   const controls = useRef<Controls>(null);
   const { meshes, simulation, scene } = bundle;
@@ -162,6 +162,13 @@ function World({ bundle, time, fit, showMeasurements = true }: { bundle: Bundle;
   const bounds = useMemo(() => {
     const samples = tracks.flatMap(t => t.samples);
     const flight = new THREE.Box3().setFromPoints(samples.map(p => new THREE.Vector3(p.position.x, p.position.y, 0)));
+    const measuredPoints = tracks.flatMap(t => (t.measurements ?? []).flatMap(m => m.points.map(p => new THREE.Vector3(p.x, p.y, 0))));
+    // Fit the complete motion, never the current time sample. Geometry stays
+    // unchanged; distant parts may sit outside this inspection window.
+    if (framing === 'motion') {
+      measuredPoints.forEach(point => flight.expandByPoint(point));
+      return flight;
+    }
     const padding = Math.max(flight.max.x-flight.min.x, flight.max.y-flight.min.y, 1)*0.15;
     const points = meshes.flatMap(m => m.kind !== "ground"
       ? m.vertices.map(v => new THREE.Vector3(...v))
@@ -174,7 +181,6 @@ function World({ bundle, time, fit, showMeasurements = true }: { bundle: Bundle;
           : m.segment.map(p => new THREE.Vector3(p.x, p.y, 0));
       })());
     points.push(...samples.map(p => new THREE.Vector3(p.position.x, p.position.y, 0)));
-    const measuredPoints = tracks.flatMap(t => (t.measurements ?? []).flatMap(m => m.points.map(p => new THREE.Vector3(p.x, p.y, 0))));
     points.push(...measuredPoints);
     // Frame the physical flight, not the artificial base of continuing stairs.
     if (tracks.length === 1 && measurement?.contact && meshes.length === 1) {
@@ -187,7 +193,7 @@ function World({ bundle, time, fit, showMeasurements = true }: { bundle: Bundle;
       ]);
     }
     return new THREE.Box3().setFromPoints(points);
-  }, [meshes, simulation, measurement, tracks]);
+  }, [meshes, simulation, measurement, tracks, framing]);
   const span = Math.max(bounds.max.x-bounds.min.x, bounds.max.y-bounds.min.y, 1);
   const { x: minX, y: minY, z: minZ } = bounds.min;
   const { x: maxX, y: maxY, z: maxZ } = bounds.max;
@@ -208,7 +214,8 @@ function World({ bundle, time, fit, showMeasurements = true }: { bundle: Bundle;
     controls.current?.target.copy(center);
     controls.current?.update();
     gl.domElement.dataset.framed = "true";
-  }, [minX, minY, minZ, maxX, maxY, maxZ, camera, gl, size.width, size.height, span, fit]);
+    gl.domElement.dataset.framing = framing;
+  }, [minX, minY, minZ, maxX, maxY, maxZ, camera, gl, size.width, size.height, span, fit, framing]);
   function recordView() {
     const projected = origin.clone().project(camera);
     gl.domElement.dataset.particle = JSON.stringify([current.position.x, current.position.y]);
@@ -260,7 +267,7 @@ function World({ bundle, time, fit, showMeasurements = true }: { bundle: Bundle;
   </>;
 }
 
-export default function Viewport(props: { bundle: Bundle; time: number; fit: number; showMeasurements?: boolean }) {
+export default function Viewport(props: { bundle: Bundle; time: number; fit: number; framing?: 'scene' | 'motion'; showMeasurements?: boolean }) {
   return <div data-audit-surface="animation-scene-3d" style={{ width: "100%", height: "100%", position: "relative" }}>
     <Canvas orthographic camera={{ position: [0,0,100], zoom: 8 }} dpr={[1,2]}
       gl={{ preserveDrawingBuffer: true }} fallback={<p>WebGL is unavailable in this browser.</p>}>

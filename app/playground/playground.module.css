@@ -28,7 +28,16 @@
 .notice summary { cursor: pointer; margin: 8px 0; }
 .notice ul { padding-left: 20px; list-style: disc; }
 .notice small { color: #556e6c; display: block; margin-top: 8px; }
-.sceneHeader { display: flex; justify-content: space-between; align-items: center; height: 48px; font-size: 14px; }
+.sceneHeader { display: flex; justify-content: space-between; align-items: center; min-height: 48px; gap: 8px; flex-wrap: wrap; padding: 4px 0; font-size: 14px; }
+.sceneHeader strong { overflow-wrap: anywhere; min-width: 0; }
+.viewControls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.framing { display: flex; padding: 0; margin: 0; border: 1px solid #bcccca; border-radius: 5px; overflow: hidden; }
+.framing label { position: relative; cursor: pointer; }
+.framing input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.framing span { display: grid; place-items: center; min-height: 36px; padding: 0 10px; background: #fff; }
+.framing input:checked + span { background: #226e60; color: #fff; }
+.framing input:focus-visible + span { outline: 2px solid #247f70; outline-offset: -3px; }
+.framing:disabled { opacity: .5; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; font-size: 12px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend > span:first-child { flex-basis: 100%; color: #556e6c; }

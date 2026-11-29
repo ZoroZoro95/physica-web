@@ -24,6 +24,12 @@ The left form builds a new manual scene; its defaults are not the generated inpu
 
 Camera inspection: left drag or one-finger drag orbits, right drag pans, and
 wheel/pinch zooms. Two fingers pan and zoom. Fit view restores the default frame.
+The Scene/Motion selector chooses the fitting region. Scene retains the existing
+geometry-context framing; Motion fits all particle trajectories and measurement
+anchor points, so a short flight is not dwarfed by a large wedge. Geometry is
+not resized or removed: distant surface edges may lie outside Motion's window.
+Fit view resets the selected mode. Mode changes preserve the timeline and physics.
+The fitted camera remains fixed throughout playback; it does not follow a body.
 Annotation toggles preserve the inspection angle. These controls are local to
 the playground; the student's teaching camera is unchanged. Physics remains XY
 even when the extruded geometry is inspected from another angle.
@@ -94,3 +100,26 @@ Visual review still found the large wedge dominates its short flight arc. The
 whole-scene fit is not polished for this scale disparity; motion-focused
 inspection needs a separate framing pass. This checkpoint is not a claim of
 student walkthrough quality or complete kinematics coverage. No deployment.
+
+## Motion framing checkpoint: 2026-11-29
+
+Added explicit Scene/Motion framing without changing the default Scene view.
+Motion bounds use the full returned trajectories of every particle and all
+measurement anchors, not a question family, the selected body alone or the
+current animation frame. A measurement spanning distant geometry deliberately
+keeps that extent in frame. Users can still orbit, pan and zoom manually.
+
+`node scripts/audit-playground-framing.mjs` builds fixtures through the real API
+and exercises the real renderer without calling a model. Eight desktop/mobile
+runs cover ascending and descending 1000 m wedges with a short normal launch,
+left-descending stairs and two independent particles. It verifies a larger
+motion view for the wedge cases, nonblank canvas pixels, visible particles and
+dimensions, non-overlapping labels at three sampled times, a fixed playback
+camera, restoration of Scene framing, preserved physical state/time and no
+horizontal page overflow. Screenshots and results are in `/tmp/physica-framing`.
+Desktop and mobile screenshots were also visually inspected.
+
+The existing playground browser audit passed, including orbit/pan/zoom, vectors,
+mirrored surfaces, contact and invalid import. TypeScript checks and the local
+production build passed. No deployment was performed. This is
+camera inspection functionality, not a new solver family or a live-model audit.
