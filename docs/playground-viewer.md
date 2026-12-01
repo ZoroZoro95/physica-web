@@ -123,3 +123,41 @@ The existing playground browser audit passed, including orbit/pan/zoom, vectors,
 mirrored surfaces, contact and invalid import. TypeScript checks and the local
 production build passed. No deployment was performed. This is
 camera inspection functionality, not a new solver family or a live-model audit.
+
+## Relative-motion inspection: 2026-12-01
+
+Scenes with two or more particle tracks now show a Relative motion panel.
+Choose an observed particle and a reference particle. Signed components use
+observed minus reference; separation and relative speed are the magnitudes of
+those vectors. Relative speed is not the signed rate of change of separation.
+Selecting the same particle in the other selector swaps the pair. Selection
+does not change the selected rendering track, camera, timeline or scene.
+
+The panel subtracts the existing interpolated playback samples; it does not
+solve a second trajectory, alter API output, predict a meeting or supply exact
+symbolic answers. A waiting particle has zero actual velocity. At or after
+either particle's first contact, and beyond either returned track's time
+interval, numerical comparison is suppressed with an explicit reason. Frozen
+impact markers are not treated as physically simulated stationary bodies.
+The panel disappears for single-particle scenes and handles replacement IDs.
+
+Verification commands:
+
+```sh
+node scripts/test-playground-relative-motion.mjs
+node scripts/audit-playground-relative-motion.mjs
+node scripts/audit-playground-encounters.mjs
+```
+
+Calculation checks cover subtraction, pair reversal, translation invariance,
+waiting and delayed launch, meeting, contact and horizon boundaries, invalid
+inputs and selection from three tracks. Browser checks at widths 1440 and 390
+cover the real API's delayed-launch meeting, pair switching, unchanged camera
+and time, post-contact suppression, reset and scene replacement. Existing
+meeting navigation checks also passed. Screenshots were inspected at both
+sizes; artifacts are in `/tmp/physica-relative-motion`. TypeScript and the local
+production build passed. No new live-model evaluation or deployment was run.
+
+This is numerical inspection only. Relative-vector overlays, closest approach,
+inverse interception solving and prescribed non-ballistic motion remain separate
+work; collision response remains unsupported.

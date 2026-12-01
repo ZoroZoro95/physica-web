@@ -58,6 +58,14 @@
 .readouts dt { font-size: 13px; color: #556e6c; }
 .readouts dd { font-size: 20px; font-variant-numeric: tabular-nums; margin-top: 5px; }
 .readouts small { font-size: 12px; color: #556e6c; }
+.relative { border-top: 1px solid #cedbd7; padding: 14px 0; font-size: 13px; }
+.relative h2 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.relative p { margin-top: 12px; overflow-wrap: anywhere; }
+.relativeSelectors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 460px; }
+.relativeSelectors label { display: grid; gap: 6px; min-width: 0; }
+.relativeSelectors select { width: 100%; min-width: 0; }
+.relativeReadouts { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; padding-bottom: 0; }
+.relativeReadouts dd { overflow-wrap: anywhere; }
 .result { font-size: 13px; color: #286250; padding: 14px 0; border-top: 1px solid #cedbd7; }
 .error { color: #8d263d; background: #fceef0; padding: 12px; border-left: 3px solid #bd5267; font-size: 14px; overflow-wrap: anywhere; }
 @media(max-width: 720px) {
@@ -73,4 +81,5 @@
   .transport input { order: 1; flex-basis: 100%; }
   .readouts { gap: 8px; }
   .readouts dd { font-size: 16px; }
+  .relativeReadouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { contactDescription, loadScene, playground, playbackSample, particleColor, trackStatus, type Bundle, type Generation, type Quantity, type Scene } from "@/utils/playground";
 import styles from "./playground.module.css";
+import RelativeMotionPanel from "@/components/playground/RelativeMotionPanel";
 
 const Viewport = dynamic(() => import("@/components/playground/Viewport"), { ssr: false });
 const initial = { surface: "wedge", slope: -30, width: 50, speed: 10, gravity: 10, direction: "surface_normal", angle: 45,
@@ -317,6 +318,7 @@ export default function Playground() {
               </li>;
             })}</ul>}
         </section>}
+        {bundle?.tracks && <RelativeMotionPanel tracks={bundle.tracks} time={time} />}
         <dl className={styles.readouts}>
           {current && [["x", current.position.x, "m"], ["y", current.position.y, "m"], ["vₓ", current.velocity.x, "m/s"], ["vᵧ", current.velocity.y, "m/s"]].map(([name,value,unit]) =>
             <div key={name}><dt>{name}</dt><dd>{Number(value).toFixed(2)} <small>{unit}</small></dd></div>)}

@@ -49,6 +49,28 @@ export function playbackSample(track: Simulation, time: number): Sample {
   return sampleAt(track.samples, time);
 }
 
+/** Compare the same returned playback states, not a second physics solution. */
+export function relativeMotion(tracks: Simulation[], observedId: string, referenceId: string, time: number) {
+  const unavailable = (reason: string) => ({ status: 'unavailable' as const, reason });
+  if (!Number.isFinite(time) || time < 0) return unavailable('Choose a valid simulation time.');
+  if (observedId === referenceId) return unavailable('Choose two different particles.');
+  const observed = tracks.find(t => t.particle_id === observedId);
+  const reference = tracks.find(t => t.particle_id === referenceId);
+  if (!observed || !reference) return unavailable('Both particle tracks are required.');
+  for (const track of [observed, reference]) {
+    if (!track.samples.length) return unavailable(`No motion samples for ${track.particle_id}.`);
+    if (track.contact && time >= track.contact.time)
+      return unavailable(`${track.particle_id} has reached first contact. Post-impact motion is not simulated.`);
+    if (time > track.samples.at(-1)!.t)
+      return unavailable(`The simulated interval for ${track.particle_id} has ended.`);
+  }
+  const a = playbackSample(observed, time), b = playbackSample(reference, time);
+  const displacement = { x: a.position.x-b.position.x, y: a.position.y-b.position.y };
+  const velocity = { x: a.velocity.x-b.velocity.x, y: a.velocity.y-b.velocity.y };
+  return { status: 'ready' as const, displacement, velocity,
+    separation: Math.hypot(displacement.x, displacement.y), speed: Math.hypot(velocity.x, velocity.y) };
+}
+
 export function contactDescription(contact: NonNullable<Simulation['contact']>) {
   const faces = contact.touching_faces ?? [];
   if (faces.length > 1) {
