@@ -49,6 +49,15 @@ export function playbackSample(track: Simulation, time: number): Sample {
   return sampleAt(track.samples, time);
 }
 
+export function resolveRelativePair(tracks: Simulation[], requested: [string, string]): [string, string] | null {
+  const ids = tracks.map(t => t.particle_id);
+  if (ids.length < 2) return null;
+  const observed = ids.includes(requested[0]) ? requested[0] : ids[0];
+  const reference = ids.includes(requested[1]) && requested[1] !== observed
+    ? requested[1] : ids.find(id => id !== observed);
+  return reference ? [observed, reference] : null;
+}
+
 /** Compare the same returned playback states, not a second physics solution. */
 export function relativeMotion(tracks: Simulation[], observedId: string, referenceId: string, time: number) {
   const unavailable = (reason: string) => ({ status: 'unavailable' as const, reason });

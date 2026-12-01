@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from 'react';
 import { relativeMotion, type Simulation } from '@/utils/playground';
 import styles from '@/app/playground/playground.module.css';
 
-export default function RelativeMotionPanel({ tracks, time }: { tracks: Simulation[]; time: number }) {
-  const [pair, setPair] = useState<[string, string]>(['', '']);
-  if (tracks.length < 2) return null;
+export default function RelativeMotionPanel({ tracks, time, pair, setPair, showSeparation, setShowSeparation }: {
+  tracks: Simulation[]; time: number; pair: [string, string]; setPair: (pair: [string, string]) => void;
+  showSeparation: boolean; setShowSeparation: (show: boolean) => void;
+}) {
   const ids = tracks.map(t => t.particle_id);
-  const observed = ids.includes(pair[0]) ? pair[0] : ids[0];
-  const reference = ids.includes(pair[1]) && pair[1] !== observed ? pair[1] : ids.find(id => id !== observed)!;
+  const [observed, reference] = pair;
   const result = relativeMotion(tracks, observed, reference, time);
   const format = (value: number) => (Math.abs(value) < .0005 ? 0 : value).toFixed(3);
   return <section className={styles.relative} aria-label="Relative motion">
@@ -24,6 +23,8 @@ export default function RelativeMotionPanel({ tracks, time }: { tracks: Simulati
         {ids.map(id => <option key={id} value={id}>{id}</option>)}
       </select></label>
     </div>
+    <label className={styles.relativeToggle}><input type="checkbox" checked={showSeparation}
+      onChange={e => setShowSeparation(e.target.checked)} />Separation arrow</label>
     <p>{observed} relative to {reference}: Δr = r<sub>{observed}</sub> − r<sub>{reference}</sub>, Δv = v<sub>{observed}</sub> − v<sub>{reference}</sub></p>
     {result.status === 'unavailable' ? <p data-testid="relative-unavailable">{result.reason}</p> :
       <dl className={`${styles.readouts} ${styles.relativeReadouts}`}>

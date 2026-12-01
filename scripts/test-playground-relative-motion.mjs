@@ -4,11 +4,17 @@ import ts from 'typescript';
 
 const source = readFileSync(new URL('../utils/playground.ts', import.meta.url), 'utf8');
 const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
-const { relativeMotion } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+const { relativeMotion, resolveRelativePair } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
 const track = (id, x, vx) => ({ particle_id: id, status: 'time_limit', contact: null,
   samples: [0, 1, 2].map(t => ({ t, position: { x: x+vx*t, y: 20-5*t*t }, velocity: { x: vx, y: -10*t } })) });
 const p = track('P', 0, 2), q = track('Q', 8, -2);
 const tracks = [p, q];
+assert.equal(resolveRelativePair([], ['', '']), null);
+assert.equal(resolveRelativePair([p], ['P', 'Q']), null);
+assert.deepEqual(resolveRelativePair(tracks, ['', '']), ['P', 'Q']);
+assert.deepEqual(resolveRelativePair(tracks, ['Q', 'P']), ['Q', 'P']);
+assert.deepEqual(resolveRelativePair(tracks, ['Q', 'Q']), ['Q', 'P']);
+assert.deepEqual(resolveRelativePair(tracks, ['old', 'gone']), ['P', 'Q']);
 const initial = relativeMotion(tracks, 'P', 'Q', 0);
 assert.equal(initial.status, 'ready');
 assert.deepEqual(initial.displacement, { x: -8, y: 0 });

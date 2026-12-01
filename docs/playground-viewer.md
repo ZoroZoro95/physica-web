@@ -158,6 +158,30 @@ meeting navigation checks also passed. Screenshots were inspected at both
 sizes; artifacts are in `/tmp/physica-relative-motion`. TypeScript and the local
 production build passed. No new live-model evaluation or deployment was run.
 
-This is numerical inspection only. Relative-vector overlays, closest approach,
+This checkpoint was numerical inspection only. Relative-velocity overlays, closest approach,
 inverse interception solving and prescribed non-ballistic motion remain separate
 work; collision response remains unsupported.
+
+## Relative separation overlay: 2026-12-02
+
+The Relative motion panel now has an optional Separation arrow (off by default).
+It points from the reference body to the observed body, matching the subtraction
+used by the panel. Its label identifies the pair and shows the separation in
+metres. Both endpoints use the same playback samples as the rendered particles.
+Pair selection is shared by the panel and renderer; swapping it reverses the
+arrow without changing the physical scene, selected track, camera or time.
+
+At a meeting, the zero-distance label remains but no degenerate arrow is drawn.
+At first contact or beyond either track's simulated interval, both the label and
+arrow disappear under the existing relative-motion validity rule. Reset restores
+them when valid. Scene replacement resolves the pair against the new IDs;
+single-particle scenes do not retain a stale overlay. The overlay never changes
+camera bounds or auto-follows the pair.
+
+The relative-motion calculation tests and desktop/mobile browser audit passed,
+along with existing meeting-navigation tests, TypeScript and production build.
+The browser audit checks additional WebGL arrow pixels, endpoints during motion,
+pair reversal, no arrow at zero separation, no clipped/overlapping labels at the
+sampled meeting view, toggling, post-contact removal and replacement IDs.
+Desktop and mobile screenshots were inspected; output remains under
+`/tmp/physica-relative-motion`. No live-model calls, physics changes or deployment.

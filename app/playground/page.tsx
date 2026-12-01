@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { contactDescription, loadScene, playground, playbackSample, particleColor, trackStatus, type Bundle, type Generation, type Quantity, type Scene } from "@/utils/playground";
+import { contactDescription, loadScene, playground, playbackSample, particleColor, trackStatus, resolveRelativePair, type Bundle, type Generation, type Quantity, type Scene } from "@/utils/playground";
 import styles from "./playground.module.css";
 import RelativeMotionPanel from "@/components/playground/RelativeMotionPanel";
 
@@ -51,6 +51,8 @@ export default function Playground() {
   const [rate, setRate] = useState(1);
   const [fit, setFit] = useState(0);
   const [framing, setFraming] = useState<'scene' | 'motion'>('scene');
+  const [relativeSelection, setRelativeSelection] = useState<[string, string]>(['', '']);
+  const [showSeparation, setShowSeparation] = useState(false);
   const [showMeasurements, setShowMeasurements] = useState(true);
   const [question, setQuestion] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -61,6 +63,7 @@ export default function Playground() {
   const duration = bundle?.duration ?? bundle?.simulation.samples.at(-1)?.t ?? 0;
   const current = bundle ? playbackSample(bundle.simulation, time) : null;
   const selectedParticle = bundle?.scene.particles.find(p => p.id === bundle.simulation.particle_id);
+  const relativePair = resolveRelativePair(bundle?.tracks ?? [], relativeSelection);
 
   async function replace(task: () => Promise<Bundle>, reset = true) {
     const token = ++request.current;
@@ -277,7 +280,8 @@ export default function Playground() {
             <button disabled={!bundle} onClick={() => setFit(n => n+1)}>Fit view</button>
           </div></div>
         <div className={styles.viewport} data-testid="playground-viewport">
-          {bundle ? <Viewport bundle={bundle} time={time} fit={fit} framing={framing} showMeasurements={showMeasurements} /> : <div className={styles.empty}>{busy ? "Loading scene…" : "No scene loaded"}</div>}
+          {bundle ? <Viewport bundle={bundle} time={time} fit={fit} framing={framing} showMeasurements={showMeasurements}
+            relativePair={showSeparation ? relativePair : null} /> : <div className={styles.empty}>{busy ? "Loading scene…" : "No scene loaded"}</div>}
         </div>
         {bundle?.tracks && <div className={styles.legend} aria-label="Particle states">
           <span>Independent flights · {bundle.scene.particles.some(p => (p.launch_time ?? 0) > 0) ? 'scheduled launches' : 'simultaneous launch'} · no body collisions</span>
@@ -318,7 +322,8 @@ export default function Playground() {
               </li>;
             })}</ul>}
         </section>}
-        {bundle?.tracks && <RelativeMotionPanel tracks={bundle.tracks} time={time} />}
+        {bundle?.tracks && relativePair && <RelativeMotionPanel tracks={bundle.tracks} time={time}
+          pair={relativePair} setPair={setRelativeSelection} showSeparation={showSeparation} setShowSeparation={setShowSeparation} />}
         <dl className={styles.readouts}>
           {current && [["x", current.position.x, "m"], ["y", current.position.y, "m"], ["vₓ", current.velocity.x, "m/s"], ["vᵧ", current.velocity.y, "m/s"]].map(([name,value,unit]) =>
             <div key={name}><dt>{name}</dt><dd>{Number(value).toFixed(2)} <small>{unit}</small></dd></div>)}

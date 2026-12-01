@@ -64,6 +64,8 @@
 .relativeSelectors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 460px; }
 .relativeSelectors label { display: grid; gap: 6px; min-width: 0; }
 .relativeSelectors select { width: 100%; min-width: 0; }
+.relativeToggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.relativeToggle input { width: 16px; height: 16px; accent-color: #226e60; }
 .relativeReadouts { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; padding-bottom: 0; }
 .relativeReadouts dd { overflow-wrap: anywhere; }
 .result { font-size: 13px; color: #286250; padding: 14px 0; border-top: 1px solid #cedbd7; }

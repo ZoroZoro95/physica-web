@@ -6,8 +6,31 @@ import { Html, Line, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as Controls } from "three-stdlib";
 import * as THREE from "three";
 import SceneLabelLayout from "@/components/SceneLabelLayout";
-import { playbackSample, particleColor, trackStatus, type Bundle, type MeshSpec, type ResolvedMeasurement, type Simulation, type Scene } from "@/utils/playground";
+import { playbackSample, particleColor, trackStatus, relativeMotion, type XY, type Bundle, type MeshSpec, type ResolvedMeasurement, type Simulation, type Scene } from "@/utils/playground";
 import { staircaseMeasurements } from "@/utils/playgroundMeasurements";
+
+type ViewportProps = { bundle: Bundle; time: number; fit: number; framing?: 'scene' | 'motion';
+  showMeasurements?: boolean; relativePair?: [string, string] | null };
+
+function RelativeSeparation({ from, to, distance, observed, reference, span }: {
+  from: XY; to: XY; distance: number; observed: string; reference: string; span: number;
+}) {
+  const a = new THREE.Vector3(from.x, from.y, 0), b = new THREE.Vector3(to.x, to.y, 0);
+  const direction = b.clone().sub(a).normalize();
+  const normal = distance > 1e-8 ? new THREE.Vector3(-direction.y, direction.x, 0) : new THREE.Vector3(0, 1, 0);
+  const head = Math.min(span * .012, distance * .2);
+  const back = direction.clone().multiplyScalar(-head);
+  const side = normal.clone().multiplyScalar(head * .45);
+  return <group>
+    {distance > 1e-8 && <>
+      <Line points={[a, b]} color="#98520b" lineWidth={1.5} depthTest={false} renderOrder={12} />
+      <Line points={[b.clone().add(back).add(side), b, b.clone().add(back).sub(side)]}
+        color="#98520b" lineWidth={1.5} depthTest={false} renderOrder={12} />
+    </>}
+    <Label position={a.clone().lerp(b, .5).add(normal.multiplyScalar(span * .035))}
+      text={`${reference} → ${observed} · |Δr| = ${distance.toFixed(3)} m`} id="relative-separation" color="#98520b" />
+  </group>;
+}
 
 function Dimension({ a, b, label, id, labelAt, head }: {
   a: THREE.Vector3; b: THREE.Vector3; label: string; id: string; labelAt: THREE.Vector3; head: number;
@@ -152,11 +175,17 @@ function ParticleTrack({ simulation, scene, time, span, radius, index, multiple 
   </group>;
 }
 
-function World({ bundle, time, fit, framing = 'scene', showMeasurements = true }: { bundle: Bundle; time: number; fit: number; framing?: 'scene' | 'motion'; showMeasurements?: boolean }) {
+function World({ bundle, time, fit, framing = 'scene', showMeasurements = true, relativePair }: ViewportProps) {
   const { camera, size, gl } = useThree();
   const controls = useRef<Controls>(null);
   const { meshes, simulation, scene } = bundle;
   const tracks = useMemo(() => bundle.tracks ?? [simulation], [bundle.tracks, simulation]);
+  const relativeState = relativePair ? relativeMotion(tracks, relativePair[0], relativePair[1], time) : null;
+  const separation = relativeState?.status === 'ready' && relativePair ? {
+    from: playbackSample(tracks.find(t => t.particle_id === relativePair[1])!, time).position,
+    to: playbackSample(tracks.find(t => t.particle_id === relativePair[0])!, time).position,
+    observed: relativePair[0], reference: relativePair[1], distance: relativeState.separation,
+  } : null;
   const measurement = useMemo(() => staircaseMeasurements(bundle), [bundle]);
   const current = playbackSample(simulation, time);
   const bounds = useMemo(() => {
@@ -222,6 +251,7 @@ function World({ bundle, time, fit, framing = 'scene', showMeasurements = true }
     gl.domElement.dataset.particleScreen = JSON.stringify([(projected.x+1)*size.width/2, (1-projected.y)*size.height/2]);
     gl.domElement.dataset.time = String(current.t);
     gl.domElement.dataset.sceneTime = String(time);
+    gl.domElement.dataset.relativeSeparation = JSON.stringify(separation ? { ...separation, arrow: separation.distance > 1e-8 } : null);
     gl.domElement.dataset.trailPoints = String(travelled.length);
     gl.domElement.dataset.particles = JSON.stringify(tracks.map(track => {
       const sample = playbackSample(track, time);
@@ -246,6 +276,7 @@ function World({ bundle, time, fit, framing = 'scene', showMeasurements = true }
     {tracks.map((track, index) => <ParticleTrack key={track.particle_id} simulation={track} scene={scene}
       time={time} span={span} index={index} multiple={tracks.length > 1}
       radius={measurement ? Math.min(span*.006, measurement.surface.run*.1, measurement.surface.rise*.1) : span*.008} />)}
+    {separation && <RelativeSeparation {...separation} span={span} />}
     {showMeasurements && (simulation.measurements ?? []).map(spec => <Measurement key={spec.id} spec={spec} span={span} z={maxZ+0.03} />)}
     {measurement && (() => {
       const { surface: s, sign, step, contact, faceStart, faceEnd, faceKind, corner } = measurement;
@@ -267,7 +298,7 @@ function World({ bundle, time, fit, framing = 'scene', showMeasurements = true }
   </>;
 }
 
-export default function Viewport(props: { bundle: Bundle; time: number; fit: number; framing?: 'scene' | 'motion'; showMeasurements?: boolean }) {
+export default function Viewport(props: ViewportProps) {
   return <div data-audit-surface="animation-scene-3d" style={{ width: "100%", height: "100%", position: "relative" }}>
     <Canvas orthographic camera={{ position: [0,0,100], zoom: 8 }} dpr={[1,2]}
       gl={{ preserveDrawingBuffer: true }} fallback={<p>WebGL is unavailable in this browser.</p>}>
