@@ -27,10 +27,12 @@ export type Simulation = {
 };
 export type Encounter = { particle_ids: [string, string]; kind: 'meeting' | 'coincident';
   time: number; end_time: number; position: XY };
+export type ClosestApproach = { particle_ids: [string, string]; kind: 'instant' | 'constant';
+  time: number; end_time: number; window_start: number; window_end: number; separation: number; positions: [XY, XY] };
 export type SceneSimulation = { scene_id: string; revision: number; duration: number;
-  interaction: 'independent'; tracks: Simulation[]; encounters?: Encounter[] };
+  interaction: 'independent'; tracks: Simulation[]; encounters?: Encounter[]; closest_approaches?: ClosestApproach[] };
 export type Bundle = { scene: Scene; meshes: MeshSpec[]; simulation: Simulation;
-  tracks?: Simulation[]; duration?: number; maxTime?: number; encounters?: Encounter[] };
+  tracks?: Simulation[]; duration?: number; maxTime?: number; encounters?: Encounter[]; closestApproaches?: ClosestApproach[] };
 
 export function particleColor(index: number) {
   return ['#194d48', '#285fb4', '#a63e63', '#925d14'][index % 4];
@@ -128,7 +130,7 @@ export async function loadScene(input: unknown, particleId?: string, maxTime = 3
       throw new Error('The scene and particle tracks do not match.');
     }
     return { scene, meshes: geometry.meshes, simulation: result.tracks.find(t => t.particle_id === particle.id)!,
-      tracks: result.tracks, duration: result.duration, maxTime, encounters: result.encounters };
+      tracks: result.tracks, duration: result.duration, maxTime, encounters: result.encounters, closestApproaches: result.closest_approaches };
   }
   const simulation = await playground<Simulation>("simulations", {
     scene, particle_id: particle.id, samples: 501, max_time: maxTime,

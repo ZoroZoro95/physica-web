@@ -206,3 +206,26 @@ difference of distance for constant relative velocity. Desktop/mobile browser
 tests verify approaching, meeting, separating and post-contact states alongside
 the separation overlay. TypeScript and production build passed. This expands
 inspection only; no new AI evaluation, solver family or deployment.
+
+## Closest-approach navigation: 2026-12-02
+
+Multi-particle scenes now display backend-computed minimum separations and their
+times under Closest approaches. Each result explicitly lists the overlapping
+free-flight interval. Go to minimum pauses playback, selects that comparison
+pair, enables the separation arrow and jumps to exact event samples while
+preserving the camera. Constant-separation intervals have Start/End controls.
+The live comparison is still suppressed at first contact, even when the saved
+minimum occurs at that endpoint; the event card retains the valid boundary result.
+
+The API computes these minima analytically under common constant gravity, not
+from the nearest rendered frame. Waiting and post-contact intervals are excluded.
+Changing the scene/schedule replaces the results. Older API responses show an
+unavailable message rather than treating missing data as an empty result set.
+Both manual/imported and generated ensembles preserve the new event field.
+
+The desktop/mobile encounter audit now verifies near-miss and meeting minima,
+constant intervals, schedule invalidation, comparison synchronization and camera
+preservation. The generation audit checks that returned minimum events reach the
+UI using mocked provider responses and real backend trajectories. TypeScript and
+production build passed. This is not a new live-model evaluation or a collision
+response implementation; deployment remains disabled.

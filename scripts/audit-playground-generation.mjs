@@ -90,6 +90,7 @@ try {
     reply = multiReview;
     await button.click();
     await page.getByText('Independent scheduled flights.', { exact: true }).waitFor();
+    await page.getByRole('region', { name: 'Closest approaches', exact: true }).getByText('P + Q · 7.810 m', { exact: true }).waitFor();
     await page.waitForFunction(() => JSON.parse(document.querySelector('canvas').dataset.particles).length === 2);
     assert.equal(Number(await page.getByLabel('Simulation time', { exact: true }).getAttribute('max')), 4);
     assert.match(await page.getByTestId('state-Q').innerText(), /Waiting/);

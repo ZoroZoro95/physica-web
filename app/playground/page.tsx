@@ -100,7 +100,7 @@ export default function Playground() {
           throw new Error('Generated particle tracks do not match the scene. The previous scene is unchanged.');
         }
         setBundle({ scene, simulation, meshes, maxTime: result.max_time ?? undefined,
-          ...(ensemble ? { tracks: ensemble.tracks, duration: ensemble.duration, encounters: ensemble.encounters } : {}) });
+          ...(ensemble ? { tracks: ensemble.tracks, duration: ensemble.duration, encounters: ensemble.encounters, closestApproaches: ensemble.closest_approaches } : {}) });
         setTime(0); setFit(n => n+1);
       }
     } catch (e) {
@@ -318,6 +318,29 @@ export default function Playground() {
                     aria-label={`Jump to ${event.particle_ids.join(' and ')} ${event.kind === 'coincident' ? 'interval start' : 'meeting'}`}>{event.kind === 'coincident' ? 'Start' : 'Go to meeting'}</button>
                   {event.kind === 'coincident' && <button disabled={busy} onClick={() => jump(event.end_time)}
                     aria-label={`Jump to ${event.particle_ids.join(' and ')} interval end`}>End</button>}
+                </div>
+              </li>;
+            })}</ul>}
+        </section>}
+        {bundle?.tracks && <section className={styles.encounters} aria-label="Closest approaches">
+          <h2>Closest approaches</h2>
+          {bundle.closestApproaches === undefined ? <p>Closest-approach data unavailable from this API version.</p>
+            : bundle.closestApproaches.length === 0 ? <p>No overlapping free-flight intervals.</p>
+            : <ul>{bundle.closestApproaches.map(event => {
+              const active = event.kind === 'constant' ? time >= event.time && time <= event.end_time : Math.abs(time-event.time) < 1e-10;
+              const jump = (t: number) => {
+                setRelativeSelection(event.particle_ids); setShowSeparation(true); setPlaying(false); setTime(t);
+              };
+              return <li key={event.particle_ids.join('-')} data-active={active}>
+                <div><strong>{event.particle_ids.join(' + ')} · {event.separation.toFixed(3)} m</strong>
+                  <span>{event.kind === 'constant' ? `Constant separation from ${event.time.toFixed(6)} to ${event.end_time.toFixed(6)} s`
+                    : `Minimum at ${event.time.toFixed(6)} s`}</span>
+                  <small>Overlapping flight: {event.window_start.toFixed(3)}–{event.window_end.toFixed(3)} s</small></div>
+                <div className={styles.actions}>
+                  <button disabled={busy} onClick={() => jump(event.time)} aria-label={`Jump to ${event.particle_ids.join(' and ')} closest approach`}>
+                    {event.kind === 'constant' ? 'Start' : 'Go to minimum'}</button>
+                  {event.kind === 'constant' && <button disabled={busy} onClick={() => jump(event.end_time)}
+                    aria-label={`Jump to ${event.particle_ids.join(' and ')} constant separation end`}>End</button>}
                 </div>
               </li>;
             })}</ul>}
