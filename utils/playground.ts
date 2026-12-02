@@ -76,8 +76,12 @@ export function relativeMotion(tracks: Simulation[], observedId: string, referen
   const a = playbackSample(observed, time), b = playbackSample(reference, time);
   const displacement = { x: a.position.x-b.position.x, y: a.position.y-b.position.y };
   const velocity = { x: a.velocity.x-b.velocity.x, y: a.velocity.y-b.velocity.y };
+  const separation = Math.hypot(displacement.x, displacement.y);
+  // Project onto the line of separation; positive means distance is decreasing.
+  const closingSpeed = separation === 0 ? null
+    : -(displacement.x / separation * velocity.x + displacement.y / separation * velocity.y);
   return { status: 'ready' as const, displacement, velocity,
-    separation: Math.hypot(displacement.x, displacement.y), speed: Math.hypot(velocity.x, velocity.y) };
+    separation, speed: Math.hypot(velocity.x, velocity.y), closingSpeed };
 }
 
 export function contactDescription(contact: NonNullable<Simulation['contact']>) {

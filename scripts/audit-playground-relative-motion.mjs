@@ -35,6 +35,7 @@ try {
       const value = async key => Number(await page.getByTestId(`relative-${key}`).innerText());
       assert.equal(await value('dx'), -6); assert.equal(await value('dy'), 5);
       assert.equal(await value('vx'), 2); assert.equal(await value('vy'), 0);
+      assert.ok(Math.abs(await value('closing')-12/Math.sqrt(61)) < .0005);
       const camera = await canvas.getAttribute('data-camera');
       const overlay = async () => JSON.parse(await canvas.getAttribute('data-relative-separation'));
       assert.equal(await overlay(), null);
@@ -62,6 +63,7 @@ try {
       await page.getByLabel('Observed particle', { exact: true }).selectOption('Q');
       assert.equal(await page.getByLabel('Reference particle', { exact: true }).inputValue(), 'P');
       assert.equal(await value('dx'), 6); assert.equal(await value('vx'), -2);
+      assert.ok(Math.abs(await value('closing')-12/Math.sqrt(61)) < .0005);
       assert.deepEqual((await overlay()).from, { x: 0, y: 50 });
       assert.deepEqual((await overlay()).to, { x: 6, y: 45 });
       assert.equal(await canvas.getAttribute('data-camera'), camera);
@@ -73,6 +75,8 @@ try {
       assert.equal(await value('separation'), 0); assert.equal(await value('dx'), 0);
       assert.equal(await value('vx'), 4); assert.equal(await value('vy'), 0);
       assert.equal(await value('speed'), 4);
+      await page.getByTestId('closing-undefined').waitFor();
+      assert.equal(await page.getByTestId('relative-closing').count(), 0);
       assert.equal((await overlay()).arrow, false);
       assert.deepEqual((await overlay()).from, (await overlay()).to);
       await canvas.scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
@@ -93,6 +97,7 @@ try {
       await page.waitForFunction(() => Number(document.querySelector('canvas').dataset.sceneTime) > 2.05);
       await page.getByRole('button', { name: 'Pause', exact: true }).click();
       const moving = JSON.parse(await canvas.getAttribute('data-particles'));
+      assert.ok(Math.abs(await value('closing')+4) < .001);
       assert.deepEqual((await overlay()).from, moving.find(p => p.id === 'Q').position);
       assert.deepEqual((await overlay()).to, moving.find(p => p.id === 'P').position);
       const slider = page.getByLabel('Simulation time', { exact: true });
@@ -100,6 +105,8 @@ try {
       await page.getByTestId('relative-unavailable').waitFor();
       assert.match(await page.getByTestId('relative-unavailable').innerText(), /Post-impact/);
       assert.equal(await page.getByTestId('relative-speed').count(), 0);
+      assert.equal(await page.getByTestId('relative-closing').count(), 0);
+      assert.equal(await page.getByTestId('closing-undefined').count(), 0);
       await canvas.scrollIntoViewIfNeeded();
       await page.waitForFunction(() => document.querySelector('canvas').dataset.relativeSeparation === 'null');
       assert.equal(await overlay(), null);

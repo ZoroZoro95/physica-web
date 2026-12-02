@@ -27,7 +27,7 @@ export default function RelativeMotionPanel({ tracks, time, pair, setPair, showS
       onChange={e => setShowSeparation(e.target.checked)} />Separation arrow</label>
     <p>{observed} relative to {reference}: Δr = r<sub>{observed}</sub> − r<sub>{reference}</sub>, Δv = v<sub>{observed}</sub> − v<sub>{reference}</sub></p>
     {result.status === 'unavailable' ? <p data-testid="relative-unavailable">{result.reason}</p> :
-      <dl className={`${styles.readouts} ${styles.relativeReadouts}`}>
+      <><dl className={`${styles.readouts} ${styles.relativeReadouts}`}>
         {[
           ['dx', 'Δx', result.displacement.x, 'm'], ['dy', 'Δy', result.displacement.y, 'm'],
           ['separation', 'Separation |Δr|', result.separation, 'm'],
@@ -36,6 +36,12 @@ export default function RelativeMotionPanel({ tracks, time, pair, setPair, showS
         ].map(([key, label, value, unit]) => <div key={key}>
           <dt>{label}</dt><dd><span data-testid={`relative-${key}`}>{format(Number(value))}</span> <small>{unit}</small></dd>
         </div>)}
-      </dl>}
+      </dl>
+      <div className={styles.closingSpeed}>
+        <strong>Closing speed</strong>
+        {result.closingSpeed === null ? <span data-testid="closing-undefined">Undefined at zero separation</span> :
+          <span><span data-testid="relative-closing">{format(result.closingSpeed)}</span> m/s</span>}
+        <small>−(Δr · Δv) / |Δr| · Positive: approaching; negative: separating.</small>
+      </div></>}
   </section>;
 }

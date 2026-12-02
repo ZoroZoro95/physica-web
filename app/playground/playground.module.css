@@ -68,6 +68,9 @@
 .relativeToggle input { width: 16px; height: 16px; accent-color: #226e60; }
 .relativeReadouts { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; padding-bottom: 0; }
 .relativeReadouts dd { overflow-wrap: anywhere; }
+.closingSpeed { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-top: 16px; }
+.closingSpeed > span { font-variant-numeric: tabular-nums; }
+.closingSpeed small { flex-basis: 100%; color: #556e6c; line-height: 1.5; }
 .result { font-size: 13px; color: #286250; padding: 14px 0; border-top: 1px solid #cedbd7; }
 .error { color: #8d263d; background: #fceef0; padding: 12px; border-left: 3px solid #bd5267; font-size: 14px; overflow-wrap: anywhere; }
 @media(max-width: 720px) {

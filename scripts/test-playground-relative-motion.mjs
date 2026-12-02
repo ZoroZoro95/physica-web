@@ -20,9 +20,12 @@ assert.equal(initial.status, 'ready');
 assert.deepEqual(initial.displacement, { x: -8, y: 0 });
 assert.deepEqual(initial.velocity, { x: 4, y: 0 });
 assert.equal(initial.separation, 8); assert.equal(initial.speed, 4);
+assert.equal(initial.closingSpeed, 4);
 const reverse = relativeMotion(tracks, 'Q', 'P', 0);
 assert.equal(reverse.displacement.x, 8); assert.equal(reverse.velocity.x, -4);
+assert.equal(reverse.closingSpeed, initial.closingSpeed);
 assert.equal(relativeMotion(tracks, 'P', 'Q', 2).separation, 0);
+assert.equal(relativeMotion(tracks, 'P', 'Q', 2).closingSpeed, null);
 assert.equal(relativeMotion(tracks, 'P', 'Q', .5).displacement.x, -6);
 const shifted = tracks.map(t => ({ ...t, samples: t.samples.map(s => ({ ...s,
   position: { x: s.position.x+100, y: s.position.y-50 } })) }));
@@ -44,4 +47,24 @@ assert.equal(relativeMotion(tracks, 'P', 'P', 0).status, 'unavailable');
 assert.equal(relativeMotion(tracks, 'P', 'missing', 0).status, 'unavailable');
 assert.equal(relativeMotion([{ ...p, samples: [] }, q], 'P', 'Q', 0).status, 'unavailable');
 assert.equal(relativeMotion([...tracks, track('R', 20, 5)], 'R', 'Q', 1).velocity.x, 7);
+const atStart = (r, v) => relativeMotion([
+  { ...p, samples: [{ t: 0, position: r, velocity: v }] },
+  { ...q, samples: [{ t: 0, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }] },
+], 'P', 'Q', 0);
+const perpendicular = atStart({ x: 3, y: 4 }, { x: 4, y: -3 });
+assert.equal(perpendicular.speed, 5);
+assert.ok(Math.abs(perpendicular.closingSpeed) < 1e-12);
+for (const [r, v] of [
+  [{ x: 3, y: 4 }, { x: -1, y: 2 }],
+  [{ x: -8, y: 2 }, { x: 3, y: -4 }],
+  [{ x: 2, y: 7 }, { x: 0, y: 0 }],
+]) {
+  const h = 1e-5;
+  const derivative = (Math.hypot(r.x+h*v.x, r.y+h*v.y)-Math.hypot(r.x-h*v.x, r.y-h*v.y))/(2*h);
+  const result = atStart(r, v);
+  assert.ok(Math.abs(result.closingSpeed+derivative) < 1e-8);
+  assert.ok(Math.abs(result.closingSpeed) <= result.speed+1e-12);
+}
+assert.ok(atStart({ x: 3, y: 4 }, { x: 1, y: 2 }).closingSpeed < 0);
+assert.equal(atStart({ x: 0, y: 0 }, { x: 0, y: 0 }).closingSpeed, null);
 console.log('PASS relative displacement/velocity, pair reversal, translation, waiting, meeting and unsupported intervals');

@@ -185,3 +185,24 @@ pair reversal, no arrow at zero separation, no clipped/overlapping labels at the
 sampled meeting view, toggling, post-contact removal and replacement IDs.
 Desktop and mobile screenshots were inspected; output remains under
 `/tmp/physica-relative-motion`. No live-model calls, physics changes or deployment.
+
+## Closing-speed readout: 2026-12-02
+
+Relative motion now distinguishes the magnitude of relative velocity from signed
+closing speed. Closing speed is `-(delta_r dot delta_v) / |delta_r|`: positive
+when the distance decreases, negative when it increases. Swapping the pair flips
+both vectors, leaving closing speed unchanged. Motion perpendicular to the
+separation vector can have nonzero relative speed and zero closing speed.
+
+At zero separation there is no defined separation direction; the closing-speed
+projection is shown as undefined, not zero or infinity. Relative speed remains
+available there. All comparison readings still stop at first contact or beyond
+the returned track interval. Values are computed from the current interpolated
+playback state, not from a new trajectory solver or a closest-approach prediction.
+
+Calculation tests verify signs, pair invariance, perpendicular motion, zero
+separation, the relative-speed bound, and agreement with a central finite
+difference of distance for constant relative velocity. Desktop/mobile browser
+tests verify approaching, meeting, separating and post-contact states alongside
+the separation overlay. TypeScript and production build passed. This expands
+inspection only; no new AI evaluation, solver family or deployment.
