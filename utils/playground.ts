@@ -13,7 +13,7 @@ export type ResolvedMeasurement = {
   axis: 'horizontal' | 'vertical' | 'direct'; side: -1 | 1; reason: string | null;
 };
 export type MeshSpec = { id: string } & (
-  { kind: "wedge" | "staircase"; vertices: [number, number, number][]; triangles: [number, number, number][]; outline?: [number, number, number][] }
+  { kind: "wedge" | "staircase" | "wall"; vertices: [number, number, number][]; triangles: [number, number, number][]; outline?: [number, number, number][] }
   | { kind: "ground"; segment: XY[] }
 );
 export type Sample = { t: number; position: XY; velocity: XY };

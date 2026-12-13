@@ -121,7 +121,8 @@ function Surface({ spec, active }: { spec: MeshSpec; active: boolean }) {
   if (spec.kind === "ground") return <Line points={spec.segment.map(p => [p.x, p.y, 0])}
     color={active ? "#b87708" : "#637778"} lineWidth={3} />;
   return <group>
-    <mesh geometry={geometry!}><meshStandardMaterial color={active ? "#e8ba59" : "#9fbfba"} roughness={0.85} flatShading /></mesh>
+    <mesh geometry={geometry!}><meshStandardMaterial color={active ? "#e8ba59" : "#9fbfba"} roughness={0.85} flatShading
+      side={spec.kind === 'wall' ? THREE.DoubleSide : THREE.FrontSide} /></mesh>
     <lineSegments geometry={edges!}><lineBasicMaterial color="#557c75" /></lineSegments>
   </group>;
 }

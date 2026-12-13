@@ -9,7 +9,7 @@ The viewer builds scenes through validated commands, requests mesh geometry
 and trajectory samples, then interpolates those samples for playback. It does
 not solve a separate trajectory in the browser.
 
-Available: ground, signed-angle wedges and mirrored stairs, a selected particle, launch controls,
+Available: ground, signed-angle wedges, mirrored stairs and finite vertical walls, a selected particle, launch controls,
 play/pause, timeline, pan/zoom, fit view, labelled velocity components and gravity,
 JSON scene import/export. Import validation preserves the previous scene on error.
 
@@ -39,6 +39,14 @@ particles share an absolute timeline, with scheduled launches and free-flight
 meeting markers. Meetings do not change motion. Sliding constraints, collision
 response, bounces, and production access control remain outside this increment.
 
+Finite walls: the Add wall form appends a barrier to the loaded scene and
+recalculates the existing particles with the preserved horizon. Coordinates are
+absolute: x, bottom y and top y. Depth affects the visible z extrusion only.
+The API supplies the wall mesh and exact contact; either side is visible when
+orbiting. Height measurements are added without removing existing dimensions.
+Invalid extents preserve the previous scene. Import/export and generated review
+candidates use the same wall shape. No bounce or post-contact motion is implied.
+
 Verification:
 
 ```
@@ -46,6 +54,7 @@ npx tsc --noEmit --incremental false
 npm run build
 node scripts/audit-playground.mjs
 node scripts/audit-playground-generation.mjs
+node scripts/audit-playground-walls.mjs
 # Optional real Groq request; the backend must have AI enabled:
 PHYSICA_LIVE_AI=1 node scripts/audit-playground-generation.mjs
 ```

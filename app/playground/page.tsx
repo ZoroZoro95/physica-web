@@ -58,6 +58,7 @@ export default function Playground() {
   const [generating, setGenerating] = useState(false);
   const [generation, setGeneration] = useState<Generation | null>(null);
   const [extra, setExtra] = useState({ x: 0, y: 40, speed: 10, angle: 30, launch_time: 0 });
+  const [wall, setWall] = useState({ x: 25, bottom: 0, top: 20, depth: 2 });
   const request = useRef(0);
   const file = useRef<HTMLInputElement>(null);
   const duration = bundle?.duration ?? bundle?.simulation.samples.at(-1)?.t ?? 0;
@@ -153,6 +154,25 @@ export default function Playground() {
       return loadScene(scene, id, bundle.maxTime ?? (duration || 30));
     });
   }
+  function addWall() {
+    if (!bundle || busy) return;
+    void replace(async () => {
+      const ids = new Set([...bundle.scene.particles, ...bundle.meshes,
+        ...(bundle.simulation.measurements ?? [])].map(item => item.id));
+      let n = 1;
+      while (ids.has(`wall${n}`) || ids.has(`wall${n}_height`)) n++;
+      const id = `wall${n}`;
+      const scene = await playground<Scene>('scenes/apply', { scene: bundle.scene, commands: [
+        { op: 'add_surface', surface: { kind: 'wall', id, x: wall.x, y_min: wall.bottom, y_max: wall.top, depth: wall.depth } },
+        ...(bundle.scene.measurements == null ? [] : [{ op: 'set_measurement', measurement: {
+          kind: 'distance', id: `${id}_height`, label: 'Wall height', axis: 'vertical',
+          start: { kind: 'object', target: id, feature: 'bottom' },
+          end: { kind: 'object', target: id, feature: 'top' },
+        } }]),
+      ] });
+      return loadScene(scene, bundle.simulation.particle_id, bundle.maxTime ?? (duration || 30));
+    });
+  }
   function scheduleLaunch(launchTime: number) {
     if (!bundle || busy) return;
     void replace(async () => {
@@ -238,6 +258,14 @@ export default function Playground() {
           {(bundle.simulation.measurements ?? []).filter(m => m.status === 'unavailable').map(m =>
             <p key={m.id}>{m.label}: {m.reason}</p>)}
         </section>}
+        {bundle && <form onSubmit={e => { e.preventDefault(); addWall(); }}>
+          <h2>Add wall</h2>
+          {([['x', 'Wall x (m)'], ['bottom', 'Wall bottom (m)'], ['top', 'Wall top (m)'], ['depth', 'Wall depth (m)']] as const).map(([key, title]) =>
+            <label key={key}>{title}<input type="number" aria-label={title} step="any" required disabled={busy}
+              min={key === 'depth' ? 0.000001 : -100000} max={key === 'depth' ? 10000 : 100000}
+              value={wall[key]} onChange={e => setWall({ ...wall, [key]: e.target.value === '' ? '' as unknown as number : Number(e.target.value) })} /></label>)}
+          <button type="submit" disabled={busy || bundle.scene.surfaces.length >= 32}>Add wall</button>
+        </form>}
         {bundle && <form onSubmit={e => { e.preventDefault(); addParticle(); }}>
           <h2>Add particle</h2>
           {([['x', 'Initial x (m)'], ['y', 'Initial y (m)'], ['speed', 'New speed (m/s)'], ['angle', 'New angle (°)'], ['launch_time', 'New launch time (s)']] as const).map(([key, title]) =>
